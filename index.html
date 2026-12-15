@@ -33,6 +33,10 @@ nav.main{display:flex;gap:1.75rem}
 nav.main a{text-decoration:none;font-size:.98rem;font-weight:500;color:var(--ink-soft);padding:.4rem 0;border-bottom:1.5px solid transparent}
 nav.main a:hover{color:var(--ink)}
 nav.main a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--green)}
+.bar-r{display:flex;align-items:center;gap:1.5rem}
+.lang{font:600 .8rem/1 "Outfit",sans-serif;letter-spacing:.06em;color:var(--ink);background:transparent;border:1.5px solid var(--ink-soft);border-radius:999px;padding:.45rem .7rem;cursor:pointer}
+.lang:hover{border-color:var(--green);color:var(--green-text)}
+.lang:focus-visible{outline:3px solid var(--green);outline-offset:3px}
 
 .view{display:none}.view.on{display:block}
 
@@ -110,7 +114,8 @@ footer{border-top:1px solid var(--rule)}
  @keyframes rise{from{opacity:0;transform:translateY(.15em)}to{opacity:1;transform:none}}
 }
 @media(prefers-reduced-motion:reduce){.proj .cover{transition:none}}
-@media(max-width:40rem){nav.main{gap:1.1rem}.next{grid-template-columns:1fr}.next a.r{text-align:left}}
+nav.main a{white-space:nowrap}
+@media(max-width:40rem){html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 7.5rem)}.bar{flex-wrap:wrap;height:auto;padding-top:.75rem;padding-bottom:.35rem;row-gap:.2rem}.bar-r{display:contents}.logo{order:1}.lang{order:2}nav.main{order:3;flex-basis:100%;gap:1.25rem}.next{grid-template-columns:1fr}.next a.r{text-align:left}}
 .after{margin-top:1.75rem;max-width:var(--measure);font-size:1.15rem}
 .cta-band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem 2rem;margin-top:clamp(4rem,9vw,6rem);padding:clamp(1.75rem,4vw,2.5rem) clamp(1.5rem,4vw,2.5rem);background:var(--frame);border-radius:20px}
 .cta-band p{margin:0;font-family:"Outfit",sans-serif;font-weight:300;font-size:clamp(1.4rem,3vw,2rem);line-height:1.2;max-width:32rem}
@@ -220,7 +225,7 @@ footer{border-top:1px solid var(--rule)}
 <body>
 <header class="top"><div class="wrap bar">
 <a class="logo" href="#">Alicia Villarreal</a>
-<nav class="main" aria-label="Main"><a href="#" data-nav="home">Work</a><a href="#about" data-nav="about">About</a><a href="#cv" data-nav="cv">CV</a><a href="#contact" data-nav="contact">Contact</a></nav>
+<div class="bar-r"><nav class="main" aria-label="Main"><a href="#" data-nav="home">Work</a><a href="#about" data-nav="about">About</a><a href="#cv" data-nav="cv">CV</a><a href="#contact" data-nav="contact">Contact</a></nav><button class="lang" id="lang-toggle" type="button" lang="es" aria-label="Ver en español" data-i18n-skip>ES</button></div>
 </div></header>
 <main>
 <div class="view" id="v-home">
@@ -428,8 +433,11 @@ footer{border-top:1px solid var(--rule)}
 </div></div>
 </main>
 <footer><div class="wrap foot"><span>Alicia Villarreal Villacrés</span><div class="contact"><a href="mailto:andrea.villarreal.v@gmail.com">Email</a><a href="#cv">CV</a><a href="https://www.linkedin.com/in/aavv7/" target="_blank" rel="noopener">Connect on LinkedIn</a></div></div></footer>
+<script src="es.js"></script>
+<script src="i18n.js"></script>
 <script>
 (function(){
+ var t=function(x){return window.i18n?i18n.t(x):x;};
  var views=["about","cv","contact","pichincha-behavior","pichincha-insurance","pichincha-meta","toyota","bgr","lutz-law","telefonica","usfq"];
  function show(){
   var h=(location.hash||"").replace("#","");
@@ -439,7 +447,7 @@ footer{border-top:1px solid var(--rule)}
   document.querySelectorAll("nav.main a").forEach(function(a){a.getAttribute("data-nav")===k?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
   if(h==="work"){var w=document.getElementById("work");if(w)w.scrollIntoView();} else window.scrollTo(0,0);
  }
- var sent=location.hash==="#thanks"; if(sent) history.replaceState(null,"",location.pathname+"#contact");
+ var sent=location.hash==="#thanks"; if(sent) history.replaceState(null,"",location.pathname+location.search+"#contact");
  window.addEventListener("hashchange",show); show();
  function fitProto(fr){var i=fr.querySelector("iframe"); if(i&&fr.clientWidth) i.style.transform="scale("+Math.min(1,fr.clientWidth/ +fr.dataset.w)+")";}
  function loadProto(fr){ if(fr.querySelector("iframe")) return;
@@ -450,12 +458,12 @@ footer{border-top:1px solid var(--rule)}
  else protos.forEach(loadProto);
  window.addEventListener("resize",function(){document.querySelectorAll(".proto-frame").forEach(fitProto)});
  var f=document.getElementById("contact-form");
- var nx=document.querySelector('input[name="_next"]'); if(nx) nx.value=location.origin+location.pathname+"#thanks";
+ var nx=document.querySelector('input[name="_next"]'); if(nx) nx.value=location.origin+location.pathname+location.search+"#thanks";
  var done=document.getElementById("form-done"), again=document.getElementById("form-again");
  if(sent&&f&&done){ f.hidden=true; done.hidden=false; setTimeout(function(){done.scrollIntoView({block:"center"}); done.focus({preventScroll:true});},80); }
  if(again) again.addEventListener("click",function(){ done.hidden=true; f.hidden=false; var i=f.querySelector('input[name="name"]'); if(i) i.focus(); });
- if(f) f.addEventListener("submit",function(){ var b=f.querySelector('button[type="submit"]'); if(b){ b.disabled=true; b.textContent="Sending…"; } });
- window.addEventListener("pageshow",function(){ var b=f&&f.querySelector('button[type="submit"]'); if(b){ b.disabled=false; b.textContent="Send message"; } });
+ if(f) f.addEventListener("submit",function(){ if(nx) nx.value=location.origin+location.pathname+location.search+"#thanks"; var b=f.querySelector('button[type="submit"]'); if(b){ b.disabled=true; b.textContent=t("Sending…"); } });
+ window.addEventListener("pageshow",function(){ var b=f&&f.querySelector('button[type="submit"]'); if(b){ b.disabled=false; b.textContent=t("Send message"); } });
  if(false) f.addEventListener("submit",function(e){
   e.preventDefault();
   var d=new FormData(f), note=document.getElementById("form-note");
